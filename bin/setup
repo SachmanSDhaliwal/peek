@@ -1,0 +1,10 @@
+#!/bin/sh
+# Install everything the project needs. Safe to run again.
+set -e
+cd "$(dirname "$0")/.."
+mise trust -q && mise install
+(cd backend && mise exec -- uv sync)
+(cd frontend && mise exec -- npm ci)
+for name in peek_development peek_test; do
+  psql -lqt | cut -d '|' -f 1 | grep -qw "$name" || createdb "$name"
+done

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Run every test and style check, all at the same time.
+cd "$(dirname "$0")/.."
+(cd backend && mise exec -- uv run pytest -q) & tests=$!
+(cd backend && mise exec -- uv run ruff check . && mise exec -- uv run ruff format --check .) & style=$!
+(cd frontend && mise exec -- npm run lint && mise exec -- npm run build) & website=$!
+failed=0
+for job in $tests $style $website; do wait "$job" || failed=1; done
+[ $failed = 0 ] && echo "All checks passed" || echo "Something failed"
+exit $failed

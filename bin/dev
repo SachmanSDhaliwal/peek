@@ -1,0 +1,7 @@
+#!/bin/sh
+# Run the backend and the website together. Press Ctrl+C to stop both.
+cd "$(dirname "$0")/.."
+(cd backend && exec mise exec -- uv run uvicorn app.main:app --reload --port 8000) & backend=$!
+(cd frontend && exec mise exec -- npm run dev) & website=$!
+trap 'kill $backend $website 2>/dev/null' INT TERM EXIT
+wait
