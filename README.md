@@ -2,8 +2,8 @@
 
 Short links you can check before you click.
 
-Peek will shorten links, show where a short link really goes, and count clicks. It is
-at the very start: only the project setup exists so far.
+Peek shortens links, and every short link shows where it goes before it opens. Click
+counts and deeper safety checks are still to come.
 
 ## Run it
 

@@ -34,7 +34,41 @@ What we chose, why, and what we gave up. New entries go at the bottom.
   programs do not need Kubernetes.
 - **Gave up:** Nothing yet. Docker comes last, because it uses a lot of memory.
 
-## 7. A passcode to create links
+## 7. A passcode to create links (replaced by 11)
 
 - **Why:** Scammers use open link shorteners. Anyone can still open and preview links.
 - **Gave up:** Letting anyone try the whole app without asking.
+
+## 8. Random short codes
+
+- **Why:** With counting (1, 2, 3), strangers could walk through everyone's links. With a
+  hash of the link, two people shortening the same page would share a code and its clicks.
+- **Gave up:** Shorter, tidier codes that never repeat. Random codes are hard to guess,
+  but not truly private.
+
+## 9. Postgres refuses duplicate codes
+
+- **Why:** If we check first and then save, two people can both be told a code is free.
+  A unique rule in the database has no gap between checking and saving.
+- **Gave up:** A little simplicity. The code must handle a refusal and try again.
+
+## 10. Temporary redirects (302) (replaced by 12)
+
+- **Why:** Browsers may remember a permanent one and skip us, so we would miss clicks and
+  could not stop a bad link later.
+- **Gave up:** Some speed. Every click makes a trip through Peek.
+
+## 11. Every link shows a preview first, and no passcode
+
+- **Why:** A passcode stops people trying the main feature. Without one, scammers could
+  hide bad links behind ours, so no link opens without showing where it goes. We also
+  limit how many links each visitor can make, and can switch off a bad one.
+- **Gave up:** Instant links. Every visitor has one extra click, and some people will
+  still press Continue on a bad link.
+
+## 12. Continue is a POST that replies with a 303 redirect
+
+- **Why:** A link can only send a GET, so no shared address skips the preview. Every
+  Continue reaches our backend, so we can count it. 303 means "now GET this other page".
+- **Gave up:** Opening a link needs our web page. Simple tools that only follow redirects
+  will not reach the real page.
