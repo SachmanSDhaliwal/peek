@@ -17,14 +17,14 @@ export default function Preview({ code }: { code: string }) {
       .catch(() => setError('Something went wrong. Please try again.'))
   }, [address])
 
-  if (error) return <p role="alert">{error}</p>
-  if (!url) return <p>Checking where this link goes…</p>
+  if (error) return <h1 role="alert">{error}</h1>
+  if (!url) return <p className="full-link">Checking where this link goes…</p>
 
   return (
     <>
-      <p>
+      <h1 className="destination">
         This link goes to <strong>{new URL(url).hostname}</strong>
-      </p>
+      </h1>
       <p className="full-link">{url}</p>
       {/* A plain form, so the browser itself follows the redirect. */}
       <form method="post" action={`${address}/continue`}>

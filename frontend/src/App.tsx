@@ -6,9 +6,11 @@ export default function App() {
   const code = window.location.pathname.slice(1)
 
   return (
-    <main>
-      <h1>Peek</h1>
-      {code ? <Preview code={code} /> : <ShortenForm />}
-    </main>
+    <>
+      <a className="wordmark" href="/">
+        Peek
+      </a>
+      <main>{code ? <Preview code={code} /> : <ShortenForm />}</main>
+    </>
   )
 }

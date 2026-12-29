@@ -72,3 +72,18 @@ What we chose, why, and what we gave up. New entries go at the bottom.
   Continue reaches our backend, so we can count it. 303 means "now GET this other page".
 - **Gave up:** Opening a link needs our web page. Simple tools that only follow redirects
   will not reach the real page.
+
+## 13. A black, one-font design built around the destination
+
+- **Why:** On the preview, the site's name is the largest thing on screen and is never cut
+  short, because showing where a link goes is the point of Peek. The font is served from
+  our own site, so visitors' browsers do not contact a font company.
+- **Gave up:** A light version, and a bright brand colour.
+
+## 14. Recent links are saved in the browser, not listed from the database
+
+- **Why:** We have no accounts, so a list from the database would show people each
+  other's links. Local storage keeps the list on the browser that made it.
+- **Gave up:** The list is lost if you clear your browser, and does not follow you to
+  another device. Anyone sharing that browser can see it until
+  they press Clear list. The short links still work.
