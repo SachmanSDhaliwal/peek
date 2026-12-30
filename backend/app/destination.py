@@ -12,6 +12,7 @@ from urllib.parse import urljoin, urlsplit
 from pydantic import HttpUrl, TypeAdapter
 
 MAX_VISITS = 6
+MAX_AT_ONCE = 10  # The backend handles about 40 requests at once, so leave room for the rest.
 SECONDS_PER_VISIT = 3
 SECONDS_IN_TOTAL = 6
 PORTS = {80, 443}  # The normal web ports, so nobody can use us to poke at other programs.
@@ -19,10 +20,21 @@ REDIRECTS = {301, 302, 303, 307, 308}
 
 web_link = TypeAdapter(HttpUrl)
 tls = ssl.create_default_context()
+places = threading.BoundedSemaphore(MAX_AT_ONCE)
 
 
 class PrivateAddress(Exception):
     pass
+
+
+def follow_if_free(url):
+    """Follow the link, or return None at once if too many are being followed already."""
+    if not places.acquire(blocking=False):
+        return None
+    try:
+        return follow(url)
+    finally:
+        places.release()
 
 
 def follow(url):

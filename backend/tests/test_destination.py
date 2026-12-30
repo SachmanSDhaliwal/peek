@@ -151,3 +151,14 @@ def test_the_answer_is_remembered_so_the_site_is_not_visited_every_time(site):
 @pytest.mark.usefixtures("empty_links")
 def test_an_unknown_code_has_no_destination():
     assert TestClient(app).get("/api/links/abc123/destination").status_code == 404
+
+
+@pytest.mark.usefixtures("empty_links")
+def test_when_too_many_links_are_being_followed_it_says_unknown_and_can_try_again(site, monkeypatch):
+    client = TestClient(app)
+    code = links.create_link("http://first.test/")
+    monkeypatch.setattr(destination, "places", threading.BoundedSemaphore(1))
+    with destination.places:
+        assert client.get(f"/api/links/{code}/destination").json()["status"] == "unknown"
+        assert site == []
+    assert client.get(f"/api/links/{code}/destination").json()["status"] == "arrived"
