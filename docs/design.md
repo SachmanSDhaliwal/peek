@@ -92,7 +92,7 @@ Continue always checks Postgres, so an old copy could never let anyone through.
 
 Render builds the `Dockerfile` and runs it as one app, which serves both the website and
 the backend. Render also runs Redis. Neon runs Postgres. `render.yaml` describes the setup.
-A new version goes live only after the checks on GitHub pass.
+Every change to `main` goes live, so run `bin/check` before merging.
 
 ## Speed
 
