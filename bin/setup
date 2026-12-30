@@ -8,3 +8,4 @@ mise trust -q && mise install
 for name in peek_development peek_test; do
   psql -lqt | cut -d '|' -f 1 | grep -qw "$name" || createdb "$name"
 done
+(cd backend && mise exec -- uv run python -m app.create_tables)

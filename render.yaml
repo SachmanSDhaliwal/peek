@@ -1,0 +1,28 @@
+# Tells Render what to run. The database is on Neon, because Render's free one expires.
+services:
+  - type: web
+    name: peek
+    runtime: docker
+    plan: free
+    region: ohio
+    # Not /api/health: asking the database every few seconds would keep Neon awake
+    # and use up its free hours.
+    healthCheckPath: /
+    autoDeployTrigger: commit # Every change to main goes live, so run bin/check first.
+    envVars:
+      - key: DATABASE_URL
+        sync: false # Render asks for this, so the password is never in our code.
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: peek-redis
+          property: connectionString
+      - key: VISITOR_HEADER
+        value: CF-Connecting-IP
+
+  - type: keyvalue
+    name: peek-redis
+    plan: free
+    region: ohio
+    ipAllowList: [] # Only our own app can reach it.
+    maxmemoryPolicy: allkeys-lru # When full, forget whatever was used longest ago.

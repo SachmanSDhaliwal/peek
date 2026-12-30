@@ -1,6 +1,8 @@
 #!/bin/sh
 # Run the backend and the website together. Press Ctrl+C to stop both.
 cd "$(dirname "$0")/.."
+# Everyone here shares one address, so the usual limit of 10 would get in the way.
+export LINKS_PER_HOUR="${LINKS_PER_HOUR:-1000}"
 (cd backend && exec mise exec -- uv run uvicorn app.main:app --reload --port 8000) & backend=$!
 (cd frontend && exec mise exec -- npm run dev) & website=$!
 trap 'kill $backend $website 2>/dev/null' INT TERM EXIT
