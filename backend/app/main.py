@@ -2,11 +2,11 @@ from contextlib import asynccontextmanager
 
 import psycopg
 import redis
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, HttpUrl
 
-from app import links, settings
+from app import limits, links, settings
 from app.database import pool
 
 
@@ -49,7 +49,11 @@ def redis_works():
 
 
 @app.post("/api/links", status_code=201)
-def shorten(new_link: NewLink):
+def shorten(new_link: NewLink, request: Request):
+    if limits.made_too_many(request.client.host):
+        raise HTTPException(
+            status_code=429, detail="You've made a lot of links. Please try again in an hour."
+        )
     url = str(new_link.url)
     return {"code": links.create_link(url), "url": url}
 

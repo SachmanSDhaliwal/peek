@@ -111,3 +111,12 @@ What we chose, why, and what we gave up. New entries go at the bottom.
 - **Gave up:** Simplicity, for a gain we do not need at our size. Redis does not help
   Continue, which must write each click to Postgres. Before using a shared connection we
   check that it still works, which costs a little time.
+
+## 18. Ten new links an hour for each address, and no limit if Redis is down
+
+- **Why:** It stops one program making thousands of links. Redis counts quickly and
+  forgets each counter after an hour. If Redis is down, making links matters more than
+  the limit, and the preview still protects people.
+- **Gave up:** Fairness for people who share an address, such as a school, and some
+  strictness: someone with many addresses gets around it, and someone can make 10 links
+  just before the hour ends and 10 just after.

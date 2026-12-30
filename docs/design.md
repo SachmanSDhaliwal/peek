@@ -52,6 +52,9 @@ The backend looks for the long link in Redis first. If it is not there, it asks 
 and leaves a copy in Redis for an hour. Click counts are never copied, because they keep
 changing. If Redis is down, the backend gives up on it quickly and asks Postgres.
 
+Redis also counts how many links each address has made this hour. After 10, the backend
+refuses with a 429 ("too many requests"). If Redis is down, there is no limit.
+
 When we add a way to switch off a link, it must also remove the copy in Redis.
 
 ## What must always be true (planned)
@@ -61,7 +64,7 @@ When we add a way to switch off a link, it must also remove the copy in Redis.
 - If Redis is down, links still open, only slower. (built)
 - The preview never opens a private address, including after a redirect.
 - No link opens without first showing where it goes. (built)
-- One visitor cannot create unlimited links.
+- One visitor cannot create unlimited links, while Redis is running. (built)
 - A link that has been switched off does not open.
 
 ## Speed

@@ -23,5 +23,5 @@ def tables():
 def empty_links(tables):
     with psycopg.connect(settings.DATABASE_URL) as connection:
         connection.execute("TRUNCATE links")
-    for key in cache.client.scan_iter(cache.KEY + "*"):
+    for key in cache.client.scan_iter("peek:*"):
         cache.client.delete(key)

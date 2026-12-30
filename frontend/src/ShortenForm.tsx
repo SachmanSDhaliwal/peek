@@ -24,6 +24,8 @@ export default function ShortenForm() {
       })
       if (response.status === 422) {
         setError("That doesn't look like a web link. It should start with http:// or https://")
+      } else if (response.status === 429) {
+        setError((await response.json()).detail)
       } else if (!response.ok) {
         throw new Error('The backend could not make the link')
       } else {
