@@ -6,8 +6,9 @@ os.environ["REDIS_URL"] = os.environ.get("TEST_REDIS_URL", "redis://localhost:63
 
 import psycopg  # noqa: E402
 import pytest  # noqa: E402
+import redis  # noqa: E402
 
-from app import cache, settings  # noqa: E402
+from app import settings  # noqa: E402
 from app.create_tables import create_tables  # noqa: E402
 from app.database import pool  # noqa: E402
 
@@ -23,5 +24,7 @@ def tables():
 def empty_links(tables):
     with psycopg.connect(settings.DATABASE_URL) as connection:
         connection.execute("TRUNCATE links")
-    for key in cache.client.scan_iter("peek:*"):
-        cache.client.delete(key)
+    # Not the app's own connection: that one gives up quickly, which would fail tests at random.
+    with redis.Redis.from_url(settings.REDIS_URL) as client:
+        for key in client.scan_iter("peek:*"):
+            client.delete(key)
