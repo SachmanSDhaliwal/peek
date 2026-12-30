@@ -26,6 +26,7 @@ Built so far: you can shorten, preview and open links on the website, all four p
 | `code` | the short code, must be unique |
 | `url` | the full link |
 | `created_at` | when it was made |
+| `clicks` | how many times Continue was pressed |
 
 ## Shortening a link (built)
 
@@ -38,8 +39,8 @@ Built so far: you can shorten, preview and open links on the website, all four p
 1. Someone opens `/abc123`, and the website loads the preview page.
 2. The page asks the backend where the link goes: `GET /api/links/abc123`.
 3. It shows the full link and a Continue button.
-4. Continue sends `POST /api/links/abc123/continue`. The backend replies with a redirect
-   (303), and the browser goes to the real page itself.
+4. Continue sends `POST /api/links/abc123/continue`. The backend adds one
+   click and replies with a redirect (303), and the browser goes to the real page itself.
 5. If the code does not exist, the backend replies with 404.
 
 Continue is a POST because a shared link can only send a GET, so nobody can send a link
@@ -48,7 +49,7 @@ that skips the preview.
 ## What must always be true (planned)
 
 - One short code never points to two different links. (built)
-- Clicks are not lost, even when many arrive at once.
+- Clicks are not lost, even when many arrive at once. (built)
 - If Redis is down, links still open, only slower.
 - The preview never opens a private address, including after a redirect.
 - No link opens without first showing where it goes. (built)

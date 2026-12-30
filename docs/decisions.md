@@ -87,3 +87,18 @@ What we chose, why, and what we gave up. New entries go at the bottom.
 - **Gave up:** The list is lost if you clear your browser, and does not follow you to
   another device. Anyone sharing that browser can see it until
   they press Clear list. The short links still work.
+
+## 15. Postgres adds the clicks, and only Continue counts
+
+- **Why:** Reading the count, adding 1 and saving it loses clicks that arrive together.
+  In a test with 1,000 clicks, 20 at a time, that way kept only 299 to 502. Letting
+  Postgres do `clicks = clicks + 1` kept all 1,000. Seeing the preview is not a visit.
+- **Gave up:** Some speed on very popular links, because their clicks wait in line. We
+  also store only a total, not when each click happened.
+
+## 16. Click counts show in recent links, not on the preview
+
+- **Why:** The preview should help people judge where a link goes. A scammer could press
+  Continue many times to make a bad link look popular and trusted.
+- **Gave up:** The count is not secret. The backend tells anyone who asks about a code.
+  It also makes one request for each recent link, which is fine for a list of 5.

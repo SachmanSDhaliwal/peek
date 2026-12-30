@@ -29,10 +29,26 @@ def create_link(url):
     raise RuntimeError(f"No free short code after {MAX_TRIES} tries")
 
 
-def find_url(code):
-    """Return the full link for a short code, or None if there isn't one."""
-    if len(code) != CODE_LENGTH or not code.isalnum():
+def find_link(code):
+    """Return the full link and its click count, or None if there isn't one."""
+    if not could_be_a_code(code):
         return None
     with psycopg.connect(settings.DATABASE_URL) as connection:
-        row = connection.execute("SELECT url FROM links WHERE code = %s", (code,)).fetchone()
+        row = connection.execute("SELECT url, clicks FROM links WHERE code = %s", (code,)).fetchone()
+    return {"code": code, "url": row[0], "clicks": row[1]} if row else None
+
+
+def count_click(code):
+    """Add one click and return the full link, or None if there isn't one."""
+    if not could_be_a_code(code):
+        return None
+    with psycopg.connect(settings.DATABASE_URL) as connection:
+        # Postgres does the adding, so clicks at the same moment are all counted.
+        row = connection.execute(
+            "UPDATE links SET clicks = clicks + 1 WHERE code = %s RETURNING url", (code,)
+        ).fetchone()
     return row[0] if row else None
+
+
+def could_be_a_code(code):
+    return len(code) == CODE_LENGTH and code.isalnum()

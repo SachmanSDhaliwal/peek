@@ -3,3 +3,6 @@ CREATE TABLE IF NOT EXISTS links (
     url        text NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Added later, so tables made before this get the column too.
+ALTER TABLE links ADD COLUMN IF NOT EXISTS clicks bigint NOT NULL DEFAULT 0;

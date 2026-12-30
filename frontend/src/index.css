@@ -242,7 +242,7 @@ h2 {
 
 .recent li {
   display: grid;
-  grid-template-columns: 14rem minmax(0, 1fr);
+  grid-template-columns: 14rem minmax(0, 1fr) auto;
   gap: 0 var(--space-md);
   padding-block: var(--space-sm);
   border-top: 1px solid var(--color-rule);
@@ -256,6 +256,11 @@ h2 {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.recent .clicks {
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
 }
 
 /* The preview */
@@ -307,6 +312,12 @@ h2 {
   }
 
   .recent li {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  /* The long link gets its own line, under the short link and count. */
+  .recent [title] {
+    grid-row: 2;
+    grid-column: 1 / -1;
   }
 }

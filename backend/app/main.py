@@ -44,19 +44,18 @@ def shorten(new_link: NewLink):
 
 @app.get("/api/links/{code}")
 def preview(code: str):
-    """Say where a link goes, without opening it."""
-    return {"code": code, "url": url_or_404(code)}
+    """Say where a link goes, without opening it or counting a click."""
+    return found(links.find_link(code))
 
 
 # POST, not GET, so nobody can share an address that skips the preview.
 @app.post("/api/links/{code}/continue")
 def continue_to_page(code: str):
     # 303 means "now go and GET this other page".
-    return RedirectResponse(url_or_404(code), status_code=303)
+    return RedirectResponse(found(links.count_click(code)), status_code=303)
 
 
-def url_or_404(code):
-    url = links.find_url(code)
-    if url is None:
+def found(result):
+    if result is None:
         raise HTTPException(status_code=404, detail="This link doesn't exist")
-    return url
+    return result

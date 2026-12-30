@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import RecentList from './RecentList'
 import { addRecent, clearRecent, loadRecent } from './recentLinks'
 
 export default function ShortenForm() {
@@ -88,25 +89,7 @@ export default function ShortenForm() {
           </>
         )}
       </div>
-      {older.length > 0 && (
-        <section className="recent">
-          <div>
-            <h2>Recent links</h2>
-            <p>Saved only in this browser.</p>
-          </div>
-          <button type="button" className="quiet" onClick={clearList}>
-            Clear list
-          </button>
-          <ul>
-            {older.map((link) => (
-              <li key={link.code}>
-                <a href={`/${link.code}`}>{`${window.location.host}/${link.code}`}</a>
-                <span title={link.url}>{link.url}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <RecentList links={older} onClear={clearList} />
     </>
   )
 }
