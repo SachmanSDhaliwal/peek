@@ -61,12 +61,19 @@ main {
 }
 
 .wordmark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
   justify-self: start;
   padding-block: var(--space-sm);
   font-size: var(--text-lg);
   font-weight: 600;
   letter-spacing: -0.03em;
   text-decoration: none;
+}
+
+.logo {
+  height: 1.75rem;
 }
 
 h1,
