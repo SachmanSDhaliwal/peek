@@ -8,7 +8,9 @@ the link to its final page and shows you that first.
 **Try it: [peek-4sj4.onrender.com](https://peek-4sj4.onrender.com).** It runs on a free plan,
 so the first visit after a quiet spell can take about a minute.
 
-![Peek showing that a youtu.be link goes to www.youtube.com](docs/images/preview.png)
+[![You can't tell where w.wiki/F goes. Peek shows that it leads to Wikipedia, then Continue opens it.](docs/images/demo.gif)](docs/peek-demo.mp4)
+
+**[Watch the full demo](docs/peek-demo.mp4)** (78 seconds, no sound)
 
 ## What it does
 
@@ -19,7 +21,7 @@ so the first visit after a quiet spell can take about a minute.
 
 ## What is interesting inside
 
-- **No lost clicks.** Reading a count, adding 1 and saving it kept only 299 to 502 of 1,000
+- **No lost clicks.** Reading a count, adding 1 and saving it kept only 289 to 502 of 1,000
   clicks sent 20 at a time. Letting Postgres do the adding kept all of them.
 - **Following links safely.** The backend opens addresses that strangers choose, so it
   checks that every one is public, including after each redirect, before connecting.
