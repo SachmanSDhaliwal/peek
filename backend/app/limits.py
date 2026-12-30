@@ -1,11 +1,28 @@
 """Limit how many links each visitor can make."""
 
+import ipaddress
+
 import redis
 
 from app import cache, settings
 
 KEY = "peek:made:"
 ONE_HOUR = 60 * 60
+
+
+def visitor(request):
+    """Return the address that identifies this visitor."""
+    address = request.client.host
+    if settings.VISITOR_HEADER:  # Online, the line above is only the host's own server.
+        address = request.headers.get(settings.VISITOR_HEADER, address)
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return address
+    if ip.version == 6 and ip.ipv4_mapped is None:
+        # One home gets a huge block of IPv6 addresses, so count the whole block as one visitor.
+        return str(ipaddress.ip_network((ip, 64), strict=False))
+    return address
 
 
 def made_too_many(visitor):

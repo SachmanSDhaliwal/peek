@@ -138,3 +138,17 @@ What we chose, why, and what we gave up. New entries go at the bottom.
   removes the copies in Redis, because the reason for caching was that links never change.
 - **Gave up:** Convenience. There is no way for visitors to report a link yet, and the
   owner needs terminal access to the live app.
+
+## 21. Follow at most 10 links at once
+
+- **Why:** In a stress test, 80 checks of slow sites made everyone else wait 11.5 seconds,
+  because they used every place the backend has. With a limit of 10, others wait about
+  1 millisecond.
+- **Gave up:** Some previews. When all 10 places are busy, people see "couldn't check".
+
+## 22. One app on Render, with the database on Neon
+
+- **Why:** One app means one address and one thing to put online. It costs nothing to
+  start. Render's free database expires after 30 days, and Neon's does not.
+- **Gave up:** Speed at first. The free app sleeps after 15 quiet minutes and takes about
+  a minute to wake. Staying awake costs $7 a month. Two companies now have to be working.

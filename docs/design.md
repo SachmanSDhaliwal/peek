@@ -55,6 +55,8 @@ visit it looks up the site's IP address and stops if it is private. It then conn
 that exact IP address, so the name cannot point somewhere else after the check.
 
 - Limits: 6 visits, 3 seconds each once connected, and only the normal web ports.
+- Only 10 links are followed at once. When all 10 places are busy, the preview says it
+  could not check, instead of making everyone wait.
 - It reads only the headers of a reply, and never shows them to anyone.
 - The answer is one of: arrived, private, or unknown. It is kept in Redis for 10 minutes.
 
@@ -85,6 +87,12 @@ Continue always checks Postgres, so an old copy could never let anyone through.
 - No link opens without first showing where it goes. (built)
 - One visitor cannot create unlimited links, while Redis is running. (built)
 - A link that has been switched off does not open. (built)
+
+## Running online (planned)
+
+Render builds the `Dockerfile` and runs it as one app, which serves both the website and
+the backend. Render also runs Redis. Neon runs Postgres. `render.yaml` describes the setup.
+A new version goes live only after the checks on GitHub pass.
 
 ## Speed
 

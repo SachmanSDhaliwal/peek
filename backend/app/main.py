@@ -8,6 +8,7 @@ from pydantic import BaseModel, HttpUrl
 
 from app import cache, destination, limits, links, settings
 from app.database import pool
+from app.website import add_website
 
 
 @asynccontextmanager
@@ -58,7 +59,7 @@ def redis_works():
 
 @app.post("/api/links", status_code=201)
 def shorten(new_link: NewLink, request: Request):
-    if limits.made_too_many(request.client.host):
+    if limits.made_too_many(limits.visitor(request)):
         raise HTTPException(
             status_code=429, detail="You've made a lot of links. Please try again in an hour."
         )
@@ -78,7 +79,9 @@ def where_it_ends_up(code: str):
     url = found(links.find_url(code))
     answer = cache.get_destination(code)
     if answer is None:
-        answer = destination.follow(url)
+        answer = destination.follow_if_free(url)
+        if answer is None:
+            return {"url": url, "status": "unknown"}  # Too busy. Not saved, so the next try can work.
         cache.save_destination(code, answer)
     return answer
 
@@ -102,3 +105,8 @@ def found(result):
     if result is None:
         raise HTTPException(status_code=404, detail="This link doesn't exist")
     return result
+
+
+# Keep this last: it also answers any one-part address, such as /abc123.
+if settings.WEBSITE_FOLDER:
+    add_website(app, settings.WEBSITE_FOLDER)
