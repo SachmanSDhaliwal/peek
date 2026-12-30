@@ -46,16 +46,34 @@ Built so far: you can shorten, preview and open links on the website, all four p
 Continue is a POST because a shared link can only send a GET, so nobody can send a link
 that skips the preview.
 
+## Redis (built)
+
+The backend looks for the long link in Redis first. If it is not there, it asks Postgres
+and leaves a copy in Redis for an hour. Click counts are never copied, because they keep
+changing. If Redis is down, the backend gives up on it quickly and asks Postgres.
+
+When we add a way to switch off a link, it must also remove the copy in Redis.
+
 ## What must always be true (planned)
 
 - One short code never points to two different links. (built)
 - Clicks are not lost, even when many arrive at once. (built)
-- If Redis is down, links still open, only slower.
+- If Redis is down, links still open, only slower. (built)
 - The preview never opens a private address, including after a redirect.
 - No link opens without first showing where it goes. (built)
 - One visitor cannot create unlimited links.
 - A link that has been switched off does not open.
 
-## The demo (planned)
+## Speed
 
-10,000 clicks on one link, none lost, with speeds measured with and without Redis.
+One popular link, 20 requests at a time, 100,000 links in the table, all on one laptop.
+Each number is the middle of three runs, in requests per second. Runs varied a lot, so
+treat these as rough.
+
+| | Preview | Continue |
+|---|---|---|
+| New database connection each time | 979 | 500 |
+| Shared connections | 1,892 | 1,828 |
+| Shared connections and Redis | 2,838 | 1,760 |
+
+All 21,600 clicks sent during the test were counted.

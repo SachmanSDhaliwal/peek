@@ -7,16 +7,21 @@ os.environ["REDIS_URL"] = os.environ.get("TEST_REDIS_URL", "redis://localhost:63
 import psycopg  # noqa: E402
 import pytest  # noqa: E402
 
-from app import settings  # noqa: E402
+from app import cache, settings  # noqa: E402
 from app.create_tables import create_tables  # noqa: E402
+from app.database import pool  # noqa: E402
 
 
 @pytest.fixture(scope="session", autouse=True)
 def tables():
     create_tables()
+    with pool:
+        yield
 
 
 @pytest.fixture
 def empty_links(tables):
     with psycopg.connect(settings.DATABASE_URL) as connection:
         connection.execute("TRUNCATE links")
+    for key in cache.client.scan_iter(cache.KEY + "*"):
+        cache.client.delete(key)

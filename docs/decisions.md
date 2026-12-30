@@ -102,3 +102,12 @@ What we chose, why, and what we gave up. New entries go at the bottom.
   Continue many times to make a bad link look popular and trusted.
 - **Gave up:** The count is not secret. The backend tells anyone who asks about a code.
   It also makes one request for each recent link, which is fine for a list of 5.
+
+## 17. Share database connections, then cache long links in Redis
+
+- **Why:** Opening a connection for every request was the biggest cost. Sharing them made
+  previews about 2 times faster and Continue over 3 times. Redis then made previews about
+  1.5 times faster again. Long links never change, so a copy cannot be wrong.
+- **Gave up:** Simplicity, for a gain we do not need at our size. Redis does not help
+  Continue, which must write each click to Postgres. Before using a shared connection we
+  check that it still works, which costs a little time.

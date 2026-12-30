@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 import psycopg
 import redis
 from fastapi import FastAPI, HTTPException
@@ -5,8 +7,18 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, HttpUrl
 
 from app import links, settings
+from app.database import pool
 
-app = FastAPI(title="Peek")
+
+@asynccontextmanager
+async def lifespan(app):
+    """Open the shared database connections at the start, and close them at the end."""
+    pool.open()
+    yield
+    pool.close()
+
+
+app = FastAPI(title="Peek", lifespan=lifespan)
 
 
 class NewLink(BaseModel):
@@ -45,7 +57,12 @@ def shorten(new_link: NewLink):
 @app.get("/api/links/{code}")
 def preview(code: str):
     """Say where a link goes, without opening it or counting a click."""
-    return found(links.find_link(code))
+    return {"code": code, "url": found(links.find_url(code))}
+
+
+@app.get("/api/links/{code}/clicks")
+def clicks(code: str):
+    return {"clicks": found(links.find_clicks(code))}
 
 
 # POST, not GET, so nobody can share an address that skips the preview.

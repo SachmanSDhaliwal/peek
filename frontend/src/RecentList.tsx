@@ -8,9 +8,9 @@ export default function RecentList({ links, onClear }: { links: Link[]; onClear:
   // Counts change all the time, so ask the backend instead of saving them here.
   useEffect(() => {
     for (const code of codes.split(',').filter(Boolean)) {
-      fetch(`/api/links/${code}`)
+      fetch(`/api/links/${code}/clicks`)
         .then((response) => (response.ok ? response.json() : Promise.reject()))
-        .then((link) => setClicks((known) => ({ ...known, [code]: link.clicks })))
+        .then((answer) => setClicks((known) => ({ ...known, [code]: answer.clicks })))
         .catch(() => {}) // The list is still useful without a count.
     }
   }, [codes])
