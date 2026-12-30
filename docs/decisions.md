@@ -120,3 +120,13 @@ What we chose, why, and what we gave up. New entries go at the bottom.
 - **Gave up:** Fairness for people who share an address, such as a school, and some
   strictness: someone with many addresses gets around it, and someone can make 10 links
   just before the hour ends and 10 just after.
+
+## 19. The backend follows links to the final page, checking every address
+
+- **Why:** A short link can hide another short link. Following it means our server opens
+  addresses that strangers choose, so it could be tricked into reaching private programs
+  (SSRF). Checking only the first address is not enough, because a public site can
+  redirect to a private one.
+- **Gave up:** Speed, because the first preview waits for other sites. Sites on unusual
+  ports or with only an IPv6 address get a "couldn't check" warning. We warn but do not
+  block, so people can still press Continue.

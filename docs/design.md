@@ -38,13 +38,27 @@ Built so far: you can shorten, preview and open links on the website, all four p
 
 1. Someone opens `/abc123`, and the website loads the preview page.
 2. The page asks the backend where the link goes: `GET /api/links/abc123`.
-3. It shows the full link and a Continue button.
+3. It then asks where the link really ends up (`GET /api/links/abc123/destination`), and
+   shows that page, or a warning, with a Continue button.
 4. Continue sends `POST /api/links/abc123/continue`. The backend adds one
    click and replies with a redirect (303), and the browser goes to the real page itself.
 5. If the code does not exist, the backend replies with 404.
 
 Continue is a POST because a shared link can only send a GET, so nobody can send a link
 that skips the preview.
+
+## Finding the final page (built)
+
+The backend visits the link and follows each redirect itself, one at a time. Before every
+visit it looks up the site's IP address and stops if it is private. It then connects to
+that exact IP address, so the name cannot point somewhere else after the check.
+
+- Limits: 6 visits, 3 seconds each once connected, and only the normal web ports.
+- It reads only the headers of a reply, and never shows them to anyone.
+- The answer is one of: arrived, private, or unknown. It is kept in Redis for 10 minutes.
+
+It cannot catch everything. A site can send our server to one page and people to another,
+change after we look, or redirect using code inside the page, which we do not run.
 
 ## Redis (built)
 
@@ -62,7 +76,7 @@ When we add a way to switch off a link, it must also remove the copy in Redis.
 - One short code never points to two different links. (built)
 - Clicks are not lost, even when many arrive at once. (built)
 - If Redis is down, links still open, only slower. (built)
-- The preview never opens a private address, including after a redirect.
+- The preview never opens a private address, including after a redirect. (built)
 - No link opens without first showing where it goes. (built)
 - One visitor cannot create unlimited links, while Redis is running. (built)
 - A link that has been switched off does not open.

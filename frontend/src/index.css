@@ -287,9 +287,22 @@ h2 {
 
 .full-link {
   max-width: 65ch;
-  margin-block: var(--space-md) var(--space-xl);
+  margin-top: var(--space-md);
   color: var(--color-muted);
   overflow-wrap: anywhere;
+}
+
+.note {
+  max-width: 60ch;
+  margin-top: var(--space-md);
+}
+
+.warning {
+  color: var(--color-error);
+}
+
+.continue {
+  margin-top: var(--space-xl);
 }
 
 @media (max-width: 36rem) {

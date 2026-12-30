@@ -1,4 +1,6 @@
-"""Quick copies of long links, kept in Redis. Peek works without it, only slower."""
+"""Quick copies kept in Redis. Peek works without it, only slower."""
+
+import json
 
 import redis
 from redis.backoff import NoBackoff
@@ -7,7 +9,9 @@ from redis.retry import Retry
 from app import settings
 
 KEY = "peek:url:"
+DESTINATION_KEY = "peek:destination:"
 ONE_HOUR = 60 * 60
+TEN_MINUTES = 10 * 60
 
 
 def connect(address):
@@ -25,14 +29,31 @@ client = connect(settings.REDIS_URL)
 
 
 def get_url(code):
+    return get(KEY + code)
+
+
+def save_url(code, url):
+    save(KEY + code, url, ONE_HOUR)  # Unused links leave memory by themselves.
+
+
+def get_destination(code):
+    answer = get(DESTINATION_KEY + code)
+    return json.loads(answer) if answer else None
+
+
+def save_destination(code, answer):
+    save(DESTINATION_KEY + code, json.dumps(answer), TEN_MINUTES)  # Short, because sites can change.
+
+
+def get(key):
     try:
-        return client.get(KEY + code)
+        return client.get(key)
     except redis.RedisError:
         return None
 
 
-def save_url(code, url):
+def save(key, value, seconds):
     try:
-        client.set(KEY + code, url, ex=ONE_HOUR)  # Unused links leave memory by themselves.
+        client.set(key, value, ex=seconds)
     except redis.RedisError:
         pass

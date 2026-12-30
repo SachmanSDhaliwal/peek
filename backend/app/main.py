@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, HttpUrl
 
-from app import limits, links, settings
+from app import cache, destination, limits, links, settings
 from app.database import pool
 
 
@@ -62,6 +62,17 @@ def shorten(new_link: NewLink, request: Request):
 def preview(code: str):
     """Say where a link goes, without opening it or counting a click."""
     return {"code": code, "url": found(links.find_url(code))}
+
+
+@app.get("/api/links/{code}/destination")
+def where_it_ends_up(code: str):
+    """Follow the link's redirects and say where it really ends up."""
+    url = found(links.find_url(code))
+    answer = cache.get_destination(code)
+    if answer is None:
+        answer = destination.follow(url)
+        cache.save_destination(code, answer)
+    return answer
 
 
 @app.get("/api/links/{code}/clicks")
