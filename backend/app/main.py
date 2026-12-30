@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 import psycopg
 import redis
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, HttpUrl
 
 from app import cache, destination, limits, links, settings
@@ -19,6 +19,14 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Peek", lifespan=lifespan)
+
+
+@app.exception_handler(links.SwitchedOff)
+def switched_off(request, error):
+    # Browsers may remember a 410 for good, but the link could be switched back on.
+    return JSONResponse(
+        {"detail": "This link has been switched off"}, status_code=410, headers={"Cache-Control": "no-store"}
+    )
 
 
 class NewLink(BaseModel):
@@ -84,7 +92,10 @@ def clicks(code: str):
 @app.post("/api/links/{code}/continue")
 def continue_to_page(code: str):
     # 303 means "now go and GET this other page".
-    return RedirectResponse(found(links.count_click(code)), status_code=303)
+    try:
+        return RedirectResponse(found(links.count_click(code)), status_code=303)
+    except links.SwitchedOff:
+        return RedirectResponse(f"/{code}", status_code=303)  # Back to the preview, which says so.
 
 
 def found(result):

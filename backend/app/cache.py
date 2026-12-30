@@ -45,6 +45,11 @@ def save_destination(code, answer):
     save(DESTINATION_KEY + code, json.dumps(answer), TEN_MINUTES)  # Short, because sites can change.
 
 
+def forget(code):
+    """Remove every copy about a link. Unlike the others, this fails loudly if Redis is down."""
+    client.delete(KEY + code, DESTINATION_KEY + code)
+
+
 def get(key):
     try:
         return client.get(key)

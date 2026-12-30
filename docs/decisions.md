@@ -130,3 +130,11 @@ What we chose, why, and what we gave up. New entries go at the bottom.
 - **Gave up:** Speed, because the first preview waits for other sites. Sites on unusual
   ports or with only an IPv6 address get a "couldn't check" warning. We warn but do not
   block, so people can still press Continue.
+
+## 20. Bad links are switched off, not deleted, and only from the terminal
+
+- **Why:** Deleting a link would free its code, and a new link could get it. Without
+  accounts, a button on the website could be pressed by anyone. Switching off also
+  removes the copies in Redis, because the reason for caching was that links never change.
+- **Gave up:** Convenience. There is no way for visitors to report a link yet, and the
+  owner needs terminal access to the live app.

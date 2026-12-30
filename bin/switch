@@ -1,0 +1,3 @@
+#!/bin/sh
+# Switch a bad link off, or back on. For example: bin/switch off abc123
+cd "$(dirname "$0")/../backend" && exec mise exec -- uv run python -m app.switch "$@"

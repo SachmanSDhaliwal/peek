@@ -20,6 +20,7 @@ export default function Preview({ code }: { code: string }) {
     async function check() {
       const saved = await fetch(address)
       if (saved.status === 404) return setError("This link doesn't exist.")
+      if (saved.status === 410) return setError('This link has been switched off.')
       if (!saved.ok) throw new Error('The backend could not look up the link')
       const { url } = await saved.json()
       setUrl(url)

@@ -27,6 +27,7 @@ Built so far: you can shorten, preview and open links on the website, all four p
 | `url` | the full link |
 | `created_at` | when it was made |
 | `clicks` | how many times Continue was pressed |
+| `disabled` | whether the link is switched off |
 
 ## Shortening a link (built)
 
@@ -69,7 +70,11 @@ changing. If Redis is down, the backend gives up on it quickly and asks Postgres
 Redis also counts how many links each address has made this hour. After 10, the backend
 refuses with a 429 ("too many requests"). If Redis is down, there is no limit.
 
-When we add a way to switch off a link, it must also remove the copy in Redis.
+## Switching off a link (built)
+
+`bin/switch off abc123` marks the link as disabled in Postgres and removes its copies from
+Redis, so the next preview says it is switched off. `bin/switch on abc123` undoes it.
+Continue always checks Postgres, so an old copy could never let anyone through.
 
 ## What must always be true (planned)
 
@@ -79,7 +84,7 @@ When we add a way to switch off a link, it must also remove the copy in Redis.
 - The preview never opens a private address, including after a redirect. (built)
 - No link opens without first showing where it goes. (built)
 - One visitor cannot create unlimited links, while Redis is running. (built)
-- A link that has been switched off does not open.
+- A link that has been switched off does not open. (built)
 
 ## Speed
 

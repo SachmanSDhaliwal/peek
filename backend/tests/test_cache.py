@@ -16,7 +16,7 @@ def test_the_second_look_does_not_need_postgres(monkeypatch):
     def postgres_was_asked(*_):
         raise AssertionError("Postgres was asked")
 
-    monkeypatch.setattr(links, "read_column", postgres_was_asked)
+    monkeypatch.setattr(links, "read_url", postgres_was_asked)
     assert links.find_url(code) == URL
 
 
