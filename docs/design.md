@@ -88,7 +88,7 @@ Continue always checks Postgres, so an old copy could never let anyone through.
 - One visitor cannot create unlimited links, while Redis is running. (built)
 - A link that has been switched off does not open. (built)
 
-## Running online (planned)
+## Running online (built)
 
 Render builds the `Dockerfile` and runs it as one app, which serves both the website and
 the backend. Render also runs Redis. Neon runs Postgres. `render.yaml` describes the setup.

@@ -5,6 +5,9 @@ A link shortener that shows where a link really goes before you visit it.
 Short links hide their destination, so you have to trust whoever sent them. Peek follows
 the link to its final page and shows you that first.
 
+**Try it: [peek-4sj4.onrender.com](https://peek-4sj4.onrender.com).** It runs on a free plan,
+so the first visit after a quiet spell can take about a minute.
+
 ![Peek showing that a youtu.be link goes to www.youtube.com](docs/images/preview.png)
 
 ## What it does
